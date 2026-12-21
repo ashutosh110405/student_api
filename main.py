@@ -1,10 +1,13 @@
 from fastapi import FastAPI
+import mysql.connector
 
 app = FastAPI()
+
 
 @app.get("/")
 def home():
     return {"message": "Welcome to FastAPI"}
+
 
 @app.get("/health")
 def health_check():
@@ -12,3 +15,34 @@ def health_check():
         "status": "healthy",
         "message": "API is running successfully"
     }
+
+
+def get_db_connection():
+    connection = mysql.connector.connect(
+        host="localhost",
+        user="root",
+        password="root",
+        database="student_db"
+    )
+
+    return connection
+
+
+@app.get("/db-check")
+def check_database():
+    try:
+        connection = get_db_connection()
+
+        if connection.is_connected():
+            connection.close()
+
+            return {
+                "status": "success",
+                "message": "MySQL connected successfully"
+            }
+
+    except mysql.connector.Error as error:
+        return {
+            "status": "error",
+            "message": str(error)
+        }
