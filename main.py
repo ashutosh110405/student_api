@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from pydantic import BaseModel
 import mysql.connector
 
 app = FastAPI()
@@ -46,3 +47,39 @@ def check_database():
             "status": "error",
             "message": str(error)
         }
+    
+class Student(BaseModel):
+    name: str
+    email: str
+    course: str
+
+@app.post("/students", status_code=201)
+def create_student(student: Student):
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    query = """
+        INSERT INTO students (name, email, course)
+        VALUES (%s, %s, %s)
+    """
+
+    values = (
+        student.name,
+        student.email,
+        student.course
+    )
+
+    cursor.execute(query, values)
+
+    connection.commit()
+
+    student_id = cursor.lastrowid
+
+    cursor.close()
+    connection.close()
+
+    return {
+        "message": "Student created successfully",
+        "student_id": student_id
+    }
