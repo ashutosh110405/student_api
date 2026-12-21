@@ -83,3 +83,22 @@ def create_student(student: Student):
         "message": "Student created successfully",
         "student_id": student_id
     }
+
+@app.get("/students")
+def get_students():
+
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    query = "SELECT * FROM students"
+
+    cursor.execute(query)
+
+    students = cursor.fetchall()
+
+    cursor.close()
+    connection.close()
+
+    return {
+        "students": students
+    }
